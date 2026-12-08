@@ -10,6 +10,8 @@ const panels = [
 
 const arrowSvg = `<svg class="icon-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" /></svg>`
 
+const downArrowSvg = `<svg class="strip-scroll-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M4.5 9l3.5 3.5L11.5 9" /></svg>`
+
 const githubIconSvg = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.84c.85 0 1.71.11 2.51.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>`
 
 const linkedinIconSvg = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.94 8.5H3.56V19.5h3.38V8.5ZM5.25 3.5a1.96 1.96 0 1 0 0 3.92 1.96 1.96 0 0 0 0-3.92ZM20.44 13.02c0-3.04-1.62-4.46-3.78-4.46-1.74 0-2.52.96-2.96 1.63V8.5h-3.38c.04.92 0 11 0 11h3.38v-6.14c0-.33.02-.66.12-.89.26-.66.86-1.34 1.86-1.34 1.31 0 1.84 1 1.84 2.47v5.9h3.38l-.46-6.48Z"/></svg>`
@@ -36,6 +38,79 @@ function renderAtFieldOctagons() {
     const scale = (1 - i * 0.12).toFixed(2)
     return `<polygon points="50,2 84,16 98,50 84,84 50,98 16,84 2,50 16,16" transform="translate(50 50) scale(${scale}) translate(-50 -50)" />`
   }).join('')
+}
+
+function createCosmosRng(seed) {
+  let state = seed % 2147483647
+  if (state <= 0) state += 2147483646
+  return () => {
+    state = (state * 16807) % 2147483647
+    return (state - 1) / 2147483646
+  }
+}
+
+function renderWelcomeCosmos() {
+  const rand = createCosmosRng(4099)
+  const palette = ['#f2efe9', '#b8d0ec', '#ebd0a2']
+  const staticStars = []
+  const twinkleGroups = [[], [], []]
+  const beacons = []
+
+  const inCenterClear = (x, y) => x > 560 && x < 1040 && y > 300 && y < 560
+  const inMoonClear = (x, y) => x > 1240 && y < 350
+
+  for (let i = 0; i < 140; i++) {
+    const x = rand() * 1600
+    const y = rand() * 900
+    if (inCenterClear(x, y) && rand() < 0.72) continue
+    const r = (0.45 + rand() * 0.65).toFixed(2)
+    const op = (0.18 + rand() * 0.56).toFixed(2)
+    const fill = palette[Math.floor(rand() * palette.length)]
+    staticStars.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" opacity="${op}" />`)
+  }
+
+  for (let i = 0; i < 42; i++) {
+    const x = rand() * 1600
+    const y = rand() * 900
+    if (inCenterClear(x, y) && rand() < 0.85) continue
+    const r = (0.9 + rand() * 0.85).toFixed(2)
+    const op = (0.42 + rand() * 0.45).toFixed(2)
+    const fill = palette[Math.floor(rand() * palette.length)]
+    twinkleGroups[i % 3].push(
+      `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" opacity="${op}" />`,
+    )
+  }
+
+  for (let i = 0; i < 18 && beacons.length < 10; i++) {
+    const x = 60 + rand() * 1480
+    const y = 50 + rand() * 780
+    if (inCenterClear(x, y) || inMoonClear(x, y)) continue
+    const arm = 4.5 + rand() * 4.5
+    const fill = palette[i % palette.length]
+    const op = (0.45 + rand() * 0.35).toFixed(2)
+    const cx = x.toFixed(1)
+    const cy = y.toFixed(1)
+    const a = arm.toFixed(1)
+    beacons.push(
+      `<g opacity="${op}" fill="${fill}">`
+        + `<path d="M${cx} ${(y - arm).toFixed(1)} L${(x + 0.75).toFixed(1)} ${(y - 0.75).toFixed(1)} L${(x + arm).toFixed(1)} ${cy} L${(x + 0.75).toFixed(1)} ${(y + 0.75).toFixed(1)} L${cx} ${(y + arm).toFixed(1)} L${(x - 0.75).toFixed(1)} ${(y + 0.75).toFixed(1)} L${(x - arm).toFixed(1)} ${cy} L${(x - 0.75).toFixed(1)} ${(y - 0.75).toFixed(1)} Z" />`
+        + `<circle cx="${cx}" cy="${cy}" r="${(Number(a) * 0.16).toFixed(2)}" />`
+        + `</g>`,
+    )
+  }
+
+  return `<div class="welcome-cosmos" aria-hidden="true">
+    <div class="cosmos-nebula"></div>
+    <div class="cosmos-band"></div>
+    <svg class="cosmos-stars" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <g class="cosmos-static">${staticStars.join('')}</g>
+      <g class="cosmos-twinkle-a">${twinkleGroups[0].join('')}</g>
+      <g class="cosmos-twinkle-b">${twinkleGroups[1].join('')}</g>
+      <g class="cosmos-twinkle-c">${twinkleGroups[2].join('')}</g>
+      <g class="cosmos-beacons">${beacons.join('')}</g>
+    </svg>
+    <div class="cosmos-vignette"></div>
+  </div>`
 }
 
 function renderPollingCard() {
@@ -78,7 +153,18 @@ function renderBottomStrip(project) {
     const extraCard = project.id === 'mouse-battery-taskbar' ? renderPollingCard() : ''
 
     return `<div class="ps5-bottom-strip">
-      <p class="strip-label">Previews</p>
+      <div class="strip-head">
+        <p class="strip-label">Previews</p>
+        <button
+          type="button"
+          class="strip-scroll-cue"
+          data-preview-scroll-cue
+          aria-label="Scroll to full preview"
+        >
+          <span data-scroll-cue-text>Scroll for full preview</span>
+          ${downArrowSvg}
+        </button>
+      </div>
       <div class="preview-strip" role="group" aria-label="${escapeHtml(project.title)} previews">
         ${cards}
         ${extraCard}
@@ -136,6 +222,39 @@ function renderTile(project, index) {
   </button>`
 }
 
+function renderPreviewShowcase(project) {
+  if (!project.screenshots?.length) return ''
+  const firstShot = project.screenshots[0]
+  const total = project.screenshots.length
+
+  return `<div class="preview-showcase" data-preview-showcase aria-label="${escapeHtml(project.title)} full preview">
+    <div class="preview-showcase-media">
+      <img
+        class="preview-showcase-img"
+        data-showcase-img
+        src="${escapeHtml(firstShot.src)}"
+        alt="${escapeHtml(`${project.title} — ${firstShot.label}`)}"
+        loading="lazy"
+        decoding="async"
+        draggable="false"
+      />
+    </div>
+    <div class="preview-showcase-bar">
+      <div class="preview-showcase-meta">
+        <span class="preview-showcase-label" data-showcase-label>${escapeHtml(firstShot.label)}</span>
+        <span class="preview-showcase-counter" data-showcase-counter>1 / ${total}</span>
+      </div>
+      <a
+        class="preview-showcase-open"
+        data-showcase-open
+        href="${escapeHtml(firstShot.src)}"
+        target="_blank"
+        rel="noreferrer"
+      >Open original${arrowSvg}</a>
+    </div>
+  </div>`
+}
+
 function renderStagePanel(project, index) {
   const active = index === 0
   const firstShot = project.screenshots?.[0]
@@ -166,25 +285,29 @@ function renderStagePanel(project, index) {
     aria-labelledby="project-tab-${escapeHtml(project.id)}"
     data-stage-index="${index}"
     data-project-id="${escapeHtml(project.id)}"
+    data-project-title="${escapeHtml(project.title)}"
     ${active ? '' : 'hidden'}
   >
-    <div class="ps5-hero-row">
-      <div class="ps5-hero-copy">
-        <div class="card-meta">
-          <span class="card-category">${escapeHtml(project.category)}</span>
-          <span class="card-year">${escapeHtml(project.year)}</span>
+    <div class="stage-hero-fold">
+      <div class="ps5-hero-row">
+        <div class="ps5-hero-copy">
+          <div class="card-meta">
+            <span class="card-category">${escapeHtml(project.category)}</span>
+            <span class="card-year">${escapeHtml(project.year)}</span>
+          </div>
+          <h3>${escapeHtml(project.title)}</h3>
+          <p class="card-summary">${escapeHtml(project.summary)}</p>
+          <ul class="tag-list" aria-label="Technologies">${project.tags.map(tag => `<li>${escapeHtml(tag)}</li>`).join('')}</ul>
+          <div class="ps5-hero-actions">
+            <a class="btn btn-primary" href="${escapeHtml(project.url)}" target="_blank" rel="noreferrer">${escapeHtml(project.actionLabel)}${arrowSvg}</a>
+            ${secondaryAction}
+          </div>
         </div>
-        <h3>${escapeHtml(project.title)}</h3>
-        <p class="card-summary">${escapeHtml(project.summary)}</p>
-        <ul class="tag-list" aria-label="Technologies">${project.tags.map(tag => `<li>${escapeHtml(tag)}</li>`).join('')}</ul>
-        <div class="ps5-hero-actions">
-          <a class="btn btn-primary" href="${escapeHtml(project.url)}" target="_blank" rel="noreferrer">${escapeHtml(project.actionLabel)}${arrowSvg}</a>
-          ${secondaryAction}
-        </div>
+        ${guildLiveStage}
       </div>
-      ${guildLiveStage}
+      ${renderBottomStrip(project)}
     </div>
-    ${renderBottomStrip(project)}
+    ${renderPreviewShowcase(project)}
   </article>`
 }
 
@@ -228,6 +351,7 @@ export function renderPage() {
 
   return `<div class="ps5-app" id="top">
   <div class="ps5-backdrop" aria-hidden="true">
+    ${renderWelcomeCosmos()}
     <div id="ps5-mood" class="ps5-mood" style="--mood-primary: ${escapeHtml(projects[0].mood?.primaryRgb || '212, 169, 106')}; --mood-secondary: ${escapeHtml(projects[0].mood?.secondaryRgb || '82, 118, 168')}"></div>
     <div id="ps5-keyart" class="ps5-keyart">
       <div class="ps5-keyart-layer" data-keyart-slot="0"></div>

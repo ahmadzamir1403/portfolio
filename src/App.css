@@ -6,9 +6,9 @@
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(ellipse at 92% 18%, rgba(52, 74, 102, 0.42), transparent 54%),
-    radial-gradient(ellipse at 14% 88%, rgba(120, 88, 52, 0.2), transparent 50%),
-    #0a0d14;
+    radial-gradient(ellipse at 86% 18%, rgba(52, 78, 116, 0.34), transparent 56%),
+    radial-gradient(ellipse at 14% 88%, rgba(124, 90, 52, 0.22), transparent 52%),
+    #060911;
 }
 
 .ps5-backdrop {
@@ -17,6 +17,98 @@
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+}
+
+/* Deep-Space Atmospheric Cosmos (Welcome Backdrop) */
+.welcome-cosmos {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 480ms ease;
+}
+
+html[data-entered='true'] .welcome-cosmos {
+  opacity: 0.24;
+}
+
+.cosmos-nebula {
+  position: absolute;
+  inset: -6%;
+  background:
+    radial-gradient(ellipse 46% 38% at 88% 20%, rgba(74, 108, 158, 0.34) 0%, rgba(44, 68, 108, 0.16) 44%, transparent 74%),
+    radial-gradient(ellipse 40% 34% at 14% 18%, rgba(48, 72, 112, 0.22) 0%, transparent 66%),
+    radial-gradient(ellipse 54% 38% at 18% 84%, rgba(164, 118, 66, 0.24) 0%, rgba(114, 82, 46, 0.1) 46%, transparent 74%),
+    radial-gradient(ellipse 44% 30% at 72% 72%, rgba(82, 116, 166, 0.16) 0%, transparent 68%),
+    radial-gradient(ellipse 36% 28% at 50% 48%, rgba(28, 42, 68, 0.22) 0%, transparent 72%);
+}
+
+.cosmos-band {
+  position: absolute;
+  inset: -12% -16%;
+  background:
+    radial-gradient(ellipse 72% 16% at 52% 62%, rgba(212, 169, 106, 0.11) 0%, rgba(132, 158, 198, 0.09) 46%, transparent 76%),
+    radial-gradient(ellipse 56% 14% at 32% 74%, rgba(188, 142, 84, 0.13) 0%, transparent 70%);
+  transform: rotate(-16deg) scale(1.06);
+  filter: blur(36px);
+  opacity: 0.9;
+  animation: cosmos-breathe 22s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes cosmos-breathe {
+  from {
+    transform: rotate(-16deg) translate3d(-1.5%, 1%, 0) scale(1.04);
+    opacity: 0.78;
+  }
+  to {
+    transform: rotate(-14.5deg) translate3d(1.5%, -1.2%, 0) scale(1.09);
+    opacity: 1;
+  }
+}
+
+.cosmos-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cosmos-twinkle-a {
+  animation: star-twinkle 5.2s ease-in-out infinite alternate;
+}
+
+.cosmos-twinkle-b {
+  animation: star-twinkle 7.4s ease-in-out 1.6s infinite alternate;
+}
+
+.cosmos-twinkle-c {
+  animation: star-twinkle 9.8s ease-in-out 3.1s infinite alternate;
+}
+
+@keyframes star-twinkle {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.62;
+  }
+}
+
+.cosmos-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 78% 72% at 50% 48%,
+    transparent 42%,
+    rgba(4, 6, 12, 0.42) 78%,
+    rgba(3, 5, 10, 0.74) 100%
+  );
 }
 
 .ps5-mood {
@@ -53,6 +145,7 @@
   background-repeat: no-repeat;
   opacity: 0;
   transition: opacity 420ms ease;
+  will-change: opacity, transform;
 }
 
 .ps5-keyart-layer.is-contain {
@@ -61,7 +154,8 @@
 }
 
 .ps5-keyart-layer.is-active {
-  opacity: 1;
+  opacity: calc(1 - var(--work-scroll, 0) * 0.68);
+  transform: scale(calc(1 + var(--work-scroll, 0) * 0.06));
 }
 
 .ps5-scrim {
@@ -70,6 +164,15 @@
   background:
     linear-gradient(180deg, rgba(8, 11, 17, 0.62) 0%, rgba(8, 11, 17, 0) 16%, rgba(8, 11, 17, 0) 70%, rgba(8, 11, 17, 0.88) 100%),
     linear-gradient(90deg, rgba(8, 11, 17, 0.92) 0%, rgba(8, 11, 17, 0.74) 26%, rgba(8, 11, 17, 0.14) 52%, rgba(8, 11, 17, 0) 72%);
+}
+
+.ps5-scrim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 10, 16, 0.88);
+  opacity: var(--work-scroll, 0);
+  pointer-events: none;
 }
 
 .ps5-backdrop .moon-easter-egg {
@@ -667,11 +770,35 @@ html[data-entered='true'] .console-shell {
 }
 
 /* Work Panel: Authentic PS5 Home Screen Stack */
+.work-panel {
+  container-type: size;
+  scrollbar-gutter: stable;
+  --work-rail-h: 212px;
+  --work-strip-h: 184px;
+  --work-scroll: 0;
+  --hero-fade: 1;
+  --showcase-reveal: 0;
+}
+
+.work-panel .ps5-rail-wrap,
+.work-panel .ps5-hero-row {
+  opacity: var(--hero-fade, 1);
+  transform: translate3d(0, calc((1 - var(--hero-fade, 1)) * -28px), 0)
+    scale(calc(0.93 + var(--hero-fade, 1) * 0.07));
+  transform-origin: left center;
+  will-change: opacity, transform;
+}
+
+.work-panel.is-preview-scrolled .ps5-rail-wrap,
+.work-panel.is-preview-scrolled .ps5-hero-row {
+  pointer-events: none;
+}
+
 .work-inner {
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  padding-block: 6px 16px;
+  padding-block: 12px 0;
 }
 
 /* Signature PS5 Expanding Square Tile Rail */
@@ -682,10 +809,10 @@ html[data-entered='true'] .console-shell {
 .project-rail {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 8px 6px 6px;
-  margin: -8px -6px 0;
-  overflow-x: auto;
+  gap: 16px;
+  padding: 14px 0 10px;
+  margin: 0;
+  overflow: visible;
   scrollbar-width: none;
 }
 
@@ -709,15 +836,21 @@ html[data-entered='true'] .console-shell {
   position: relative;
   display: grid;
   place-items: center;
-  width: 68px;
-  height: 68px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  width: 88px;
+  height: 88px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   overflow: hidden;
   background:
     radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--tile-accent) 24%, transparent), transparent 68%),
     rgba(16, 20, 28, 0.88);
-  transition: width 200ms cubic-bezier(0.22, 1, 0.36, 1), height 200ms cubic-bezier(0.22, 1, 0.36, 1), border-radius 200ms ease, border-color 150ms ease, box-shadow 180ms ease;
+  transition:
+    width 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    height 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-radius 240ms ease,
+    border-color 160ms ease,
+    box-shadow 260ms ease;
 }
 
 .tile-art-photo {
@@ -730,45 +863,78 @@ html[data-entered='true'] .console-shell {
   height: 100%;
   object-fit: cover;
   object-position: top center;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tile-art-emblem svg {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   fill: none;
   stroke: var(--tile-accent);
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: width 200ms ease, height 200ms ease;
+  transition: width 260ms cubic-bezier(0.34, 1.56, 0.64, 1), height 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .project-tile:hover .tile-art {
-  border-color: rgba(255, 255, 255, 0.35);
+  border-color: rgba(255, 255, 255, 0.45);
+  transform: translateY(-4px) scale(1.06);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.48),
+    0 0 20px color-mix(in srgb, var(--tile-accent) 28%, transparent);
+}
+
+.project-tile:hover .tile-art-photo img {
+  transform: scale(1.07);
 }
 
 .project-tile.is-selected .tile-art,
 .project-tile:focus-visible .tile-art {
-  width: 104px;
-  height: 104px;
-  border-radius: 20px;
+  width: 136px;
+  height: 136px;
+  border-radius: 24px;
   border-color: transparent;
-  outline: 2px solid rgba(255, 255, 255, 0.94);
-  outline-offset: 4px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+  outline: 2.5px solid rgba(255, 255, 255, 0.96);
+  outline-offset: 5px;
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 28px rgba(0, 0, 0, 0.54),
+    0 0 18px color-mix(in srgb, var(--tile-accent) 30%, transparent);
+}
+
+.project-tile.is-selected .tile-art {
+  animation: tile-pop 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.project-tile.is-selected .tile-art-photo img {
+  transform: scale(1.04);
 }
 
 .project-tile.is-selected .tile-art-emblem svg {
-  width: 38px;
-  height: 38px;
+  width: 50px;
+  height: 50px;
+}
+
+@keyframes tile-pop {
+  0% {
+    transform: scale(0.9);
+  }
+  60% {
+    transform: translateY(-4px) scale(1.05);
+  }
+  100% {
+    transform: translateY(-2px) scale(1);
+  }
 }
 
 .rail-active-title {
-  margin-top: 10px;
-  font-size: 14px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.84);
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
   letter-spacing: -0.01em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
 }
 
 /* PS5 Stage: Middle-Left Hero + Bottom Preview Strip */
@@ -776,7 +942,7 @@ html[data-entered='true'] .console-shell {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
   padding-top: 24px;
 }
 
@@ -787,7 +953,16 @@ html[data-entered='true'] .console-shell {
 .stage-panel {
   display: flex;
   flex-direction: column;
+  gap: 0;
+}
+
+.stage-hero-fold {
+  min-height: max(0px, calc(100cqh - var(--work-rail-h, 172px)));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   gap: 28px;
+  padding-bottom: 16px;
 }
 
 .stage-panel.is-entering {
@@ -926,11 +1101,60 @@ html[data-entered='true'] .console-shell {
   width: 100%;
 }
 
+.strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
 .strip-label {
   font-size: 12px;
   font-weight: 500;
   color: rgba(242, 239, 233, 0.72);
   margin-bottom: 10px;
+}
+
+.strip-head .strip-label {
+  margin-bottom: 0;
+}
+
+.strip-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(11, 15, 22, 0.64);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: rgba(242, 239, 233, 0.78);
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+}
+
+.strip-scroll-cue:hover {
+  border-color: rgba(255, 255, 255, 0.36);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.strip-scroll-arrow {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.work-panel.is-preview-scrolled .strip-scroll-arrow {
+  transform: rotate(180deg);
 }
 
 .preview-strip {
@@ -997,6 +1221,117 @@ html[data-entered='true'] .console-shell {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Full Preview Showcase Revealed Below Previews Strip on Scroll */
+.preview-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: clamp(320px, calc(100cqh - var(--work-strip-h, 184px) - 46px), 800px);
+  margin: 6px 0 18px;
+  padding: 0;
+  opacity: var(--showcase-reveal, 0);
+  transform: translate3d(0, calc((1 - var(--showcase-reveal, 0)) * 44px), 0)
+    scale(calc(0.86 + var(--showcase-reveal, 0) * 0.14));
+  transform-origin: center top;
+  will-change: opacity, transform;
+}
+
+.preview-showcase-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 2px;
+  flex-shrink: 0;
+}
+
+.preview-showcase-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.preview-showcase-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.preview-showcase-counter {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.preview-showcase-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(242, 239, 233, 0.86);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.preview-showcase-open:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.preview-showcase-open:hover .icon-arrow {
+  transform: translate(2px, -2px);
+}
+
+.preview-showcase-media {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.preview-showcase-img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 28px 76px rgba(0, 0, 0, 0.72),
+    0 0 36px rgba(255, 255, 255, 0.06);
+}
+
+.preview-showcase-img.is-swapping {
+  animation: showcase-fade 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes showcase-fade {
+  from {
+    opacity: 0.25;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* Mouse Polling-Rate Activity Card inside Bottom Strip */
@@ -1425,21 +1760,44 @@ html[data-entered='true'] .console-shell {
     display: none;
   }
 
+  .project-rail {
+    overflow-x: auto;
+    padding: 18px 16px 20px;
+    margin: -6px -16px -8px;
+  }
+
   .tile-art {
-    width: 54px;
-    height: 54px;
-    border-radius: 12px;
+    width: 66px;
+    height: 66px;
+    border-radius: 15px;
   }
 
   .project-tile.is-selected .tile-art,
   .project-tile:focus-visible .tile-art {
-    width: 78px;
-    height: 78px;
-    border-radius: 16px;
+    width: 100px;
+    height: 100px;
+    border-radius: 20px;
+    box-shadow:
+      0 10px 20px rgba(0, 0, 0, 0.5),
+      0 0 14px color-mix(in srgb, var(--tile-accent) 26%, transparent);
+  }
+
+  .work-panel {
+    --work-rail-h: 168px;
+    --work-strip-h: 162px;
+  }
+
+  .strip-scroll-cue {
+    font-size: 10px;
+    padding: 3px 8px;
   }
 
   .preview-card {
     flex-basis: 152px;
+  }
+
+  .preview-showcase-img {
+    border-radius: 10px;
   }
 
   .polling-card {
@@ -1448,5 +1806,22 @@ html[data-entered='true'] .console-shell {
 
   .contact-band {
     padding: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps5-keyart-layer.is-active,
+  .work-panel .ps5-rail-wrap,
+  .work-panel .ps5-hero-row,
+  .preview-showcase,
+  .project-tile:hover .tile-art,
+  .project-tile.is-selected .tile-art,
+  .project-tile:focus-visible .tile-art,
+  .cosmos-band,
+  .cosmos-twinkle-a,
+  .cosmos-twinkle-b,
+  .cosmos-twinkle-c {
+    transform: none;
+    animation: none;
   }
 }

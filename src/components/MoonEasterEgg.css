@@ -6,8 +6,8 @@
   aspect-ratio: 1;
   pointer-events: none;
   user-select: none;
-  z-index: 0;
-  opacity: 0.78;
+  z-index: 1;
+  opacity: 0.82;
 }
 
 .moon-easter-egg-disc {
@@ -20,13 +20,14 @@
 .moon-easter-egg-disc::before {
   content: '';
   position: absolute;
-  inset: -34%;
+  inset: -44%;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(182, 206, 232, 0.14) 0%,
-    rgba(146, 174, 204, 0.04) 44%,
-    transparent 68%
+    rgba(176, 204, 236, 0.22) 0%,
+    rgba(116, 152, 198, 0.1) 36%,
+    rgba(72, 102, 148, 0.04) 56%,
+    transparent 74%
   );
 }
 

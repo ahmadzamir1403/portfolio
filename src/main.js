@@ -14,6 +14,7 @@ import {
   removeAccount,
   saveCustomAccounts,
 } from './components/accounts.js'
+import { computePreviewRevealTop, computeWorkScrollState } from './components/previewScroll.js'
 
 const SECTION_HASHES = ['work', 'about', 'skills', 'contact']
 const SECTION_LABELS = ['Work', 'About', 'Stack', 'Contact']
@@ -128,6 +129,9 @@ function setupConsole() {
   const headerPortraitInitials = document.getElementById('header-portrait-initials')
   const headerProfileText = document.getElementById('header-profile-text')
   const railTitleEl = document.getElementById('rail-active-title')
+  const workPanel = document.getElementById('work')
+  const railWrap = document.querySelector('.ps5-rail-wrap')
+  const keyartRoot = document.getElementById('ps5-keyart')
   const moonBattle = document.getElementById('moon-battle')
   const canvas = document.getElementById('particle-canvas')
   const tabButtons = Array.from(document.querySelectorAll('.console-tab'))
@@ -142,6 +146,72 @@ function setupConsole() {
   let currentPanel = initialHashPanel !== -1 ? initialHashPanel : 0
   let selectedProject = 0
   let particles = null
+  let isPreviewRevealed = false
+  let scrollRaf = 0
+
+  function syncWorkMetrics() {
+    if (!workPanel) return
+    if (railWrap) {
+      const railHeight = railWrap.offsetHeight + 36
+      if (railHeight > 0) {
+        workPanel.style.setProperty('--work-rail-h', `${Math.ceil(railHeight)}px`)
+      }
+    }
+    const activeStrip = stages[selectedProject]?.querySelector('.ps5-bottom-strip')
+    if (activeStrip && activeStrip.offsetHeight > 0) {
+      workPanel.style.setProperty('--work-strip-h', `${Math.ceil(activeStrip.offsetHeight)}px`)
+    }
+  }
+
+  function syncWorkScroll() {
+    if (!workPanel) return
+    const activeStage = stages[selectedProject]
+    const activeShowcase = activeStage?.querySelector('[data-preview-showcase]')
+    const activeStrip = activeStage?.querySelector('.ps5-bottom-strip')
+    const activeCue = activeStage?.querySelector('[data-preview-scroll-cue]')
+    const activeCueText = activeCue?.querySelector('[data-scroll-cue-text]')
+
+    if (!entered || currentPanel !== 0 || !activeShowcase) {
+      isPreviewRevealed = false
+      workPanel.classList.remove('is-preview-scrolled')
+      keyartRoot?.style.setProperty('--work-scroll', '0')
+      workPanel.style.setProperty('--work-scroll', '0')
+      workPanel.style.setProperty('--hero-fade', '1')
+      workPanel.style.setProperty('--showcase-reveal', '0')
+      if (activeCue) activeCue.setAttribute('aria-label', 'Scroll to full preview')
+      if (activeCueText) activeCueText.textContent = 'Scroll for full preview'
+      return
+    }
+
+    const maxScroll = Math.max(0, workPanel.scrollHeight - workPanel.clientHeight)
+    const revealOffset = activeStrip
+      ? computePreviewRevealTop({
+          currentScrollTop: workPanel.scrollTop,
+          panelTop: workPanel.getBoundingClientRect().top,
+          stripTop: activeStrip.getBoundingClientRect().top,
+          topOffset: 10,
+        })
+      : maxScroll
+
+    const { progress, heroOpacity, showcaseReveal, isRevealed } = computeWorkScrollState({
+      scrollTop: workPanel.scrollTop,
+      maxScroll,
+      revealOffset,
+    })
+
+    isPreviewRevealed = isRevealed
+    workPanel.classList.toggle('is-preview-scrolled', isRevealed)
+    keyartRoot?.style.setProperty('--work-scroll', progress.toFixed(3))
+    workPanel.style.setProperty('--work-scroll', progress.toFixed(3))
+    workPanel.style.setProperty('--hero-fade', heroOpacity.toFixed(3))
+    workPanel.style.setProperty('--showcase-reveal', showcaseReveal.toFixed(3))
+    if (activeCue) {
+      activeCue.setAttribute('aria-label', isRevealed ? 'Back to overview' : 'Scroll to full preview')
+    }
+    if (activeCueText) {
+      activeCueText.textContent = isRevealed ? 'Back to overview' : 'Scroll for full preview'
+    }
+  }
 
   // Track active preview card per stage so switching projects remembers chosen screenshot.
   function getActiveHeroForStage(stageIndex) {
@@ -167,11 +237,18 @@ function setupConsole() {
     audio.setMood(selectedProject)
   }
 
-  // Wire bottom PS5 preview cards to crossfade the full-bleed hero backdrop.
+  // Wire bottom PS5 preview cards to crossfade the full-bleed hero backdrop and sync the full preview showcase.
   for (let s = 0; s < stages.length; s++) {
     const stage = stages[s]
     const cards = Array.from(stage.querySelectorAll('.preview-card'))
     const openLink = stage.querySelector('[data-open-screenshot]')
+    const showcaseImg = stage.querySelector('[data-showcase-img]')
+    const showcaseLabel = stage.querySelector('[data-showcase-label]')
+    const showcaseCounter = stage.querySelector('[data-showcase-counter]')
+    const showcaseOpen = stage.querySelector('[data-showcase-open]')
+    const scrollCue = stage.querySelector('[data-preview-scroll-cue]')
+    const bottomStrip = stage.querySelector('.ps5-bottom-strip')
+
     for (let c = 0; c < cards.length; c++) {
       cards[c].addEventListener('click', () => {
         const prevIdx = cards.findIndex(card => card.classList.contains('is-active'))
@@ -181,12 +258,46 @@ function setupConsole() {
           cards[k].classList.toggle('is-active', active)
           cards[k].setAttribute('aria-pressed', active ? 'true' : 'false')
         }
-        if (openLink && cards[c].dataset.previewSrc) {
-          openLink.href = cards[c].dataset.previewSrc
+        const nextSrc = cards[c].dataset.previewSrc || ''
+        const nextLabel = cards[c].dataset.previewLabel || ''
+        if (openLink && nextSrc) {
+          openLink.href = nextSrc
         }
+        if (showcaseImg && nextSrc) {
+          showcaseImg.alt = stage.dataset.projectTitle ? `${stage.dataset.projectTitle} — ${nextLabel}` : nextLabel
+          if (showcaseImg.getAttribute('src') !== nextSrc) {
+            showcaseImg.src = nextSrc
+            if (!reducedMotion) {
+              showcaseImg.classList.remove('is-swapping')
+              void showcaseImg.offsetWidth
+              showcaseImg.classList.add('is-swapping')
+            }
+          }
+        }
+        if (showcaseLabel) showcaseLabel.textContent = nextLabel
+        if (showcaseCounter) showcaseCounter.textContent = `${c + 1} / ${cards.length}`
+        if (showcaseOpen && nextSrc) showcaseOpen.href = nextSrc
         if (s === selectedProject) syncBackdropAndWidgets()
       })
     }
+
+    scrollCue?.addEventListener('click', () => {
+      if (!workPanel || !bottomStrip) return
+      const behavior = reducedMotion ? 'auto' : 'smooth'
+      if (isPreviewRevealed) {
+        audio.playTick(-1)
+        workPanel.scrollTo({ top: 0, behavior })
+      } else {
+        audio.playTick(1)
+        const targetTop = computePreviewRevealTop({
+          currentScrollTop: workPanel.scrollTop,
+          panelTop: workPanel.getBoundingClientRect().top,
+          stripTop: bottomStrip.getBoundingClientRect().top,
+          topOffset: 10,
+        })
+        workPanel.scrollTo({ top: targetTop, behavior })
+      }
+    })
   }
 
   function selectProject(nextIndex, { focusTile = false, silent = false } = {}) {
@@ -215,8 +326,11 @@ function setupConsole() {
     if (railTitleEl) railTitleEl.textContent = fullTitle
     if (projectStatusEl) projectStatusEl.textContent = `Selected project: ${fullTitle}`
 
+    if (workPanel) workPanel.scrollTop = 0
     tiles[selectedProject].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
     if (focusTile) tiles[selectedProject].focus({ preventScroll: true })
+    syncWorkMetrics()
+    syncWorkScroll()
     syncBackdropAndWidgets()
   }
 
@@ -270,6 +384,8 @@ function setupConsole() {
         consoleShell.setAttribute('aria-hidden', 'true')
       }
     }
+    if (entered && currentPanel === 0) syncWorkMetrics()
+    syncWorkScroll()
     syncBackdropAndWidgets()
   }
 
@@ -310,6 +426,8 @@ function setupConsole() {
         window.history.replaceState(null, '', nextHash)
       }
     }
+    if (entered && clamped === 0) syncWorkMetrics()
+    syncWorkScroll()
     syncBackdropAndWidgets()
   }
 
@@ -460,7 +578,30 @@ function setupConsole() {
   applyHeaderAccount(DEFAULT_ACCOUNT)
   syncScreenVisibility()
   goToPanel(currentPanel, { updateHash: false, instant: true, silent: true })
+  syncWorkMetrics()
+  syncWorkScroll()
   syncBattleVisibility()
+
+  workPanel?.addEventListener(
+    'scroll',
+    () => {
+      if (scrollRaf) return
+      scrollRaf = window.requestAnimationFrame(() => {
+        scrollRaf = 0
+        syncWorkScroll()
+      })
+    },
+    { passive: true },
+  )
+
+  if (typeof ResizeObserver !== 'undefined' && workPanel) {
+    const workResizeObserver = new ResizeObserver(() => {
+      syncWorkMetrics()
+      syncWorkScroll()
+    })
+    workResizeObserver.observe(workPanel)
+    if (railWrap) workResizeObserver.observe(railWrap)
+  }
 
   if (!entered && ahmadCard) {
     setHighlightedCard(ahmadCard)
